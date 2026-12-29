@@ -4,8 +4,6 @@
 
 import queryString from "query-string"
 
-import { isDevEnv } from "@/utils"
-
 /**
  * FUN: 获取当前 URL 网址
  *
@@ -164,24 +162,24 @@ export const mergeCurrentUrlQuery = (obj: queryString.ParsedQuery<string>, optio
  */
 export const isAbsoluteUrl = (path: string): boolean => /^(https?:\/\/|:\/\/|[a-zA-Z0-9.-]+:\d+|:\d+)/.test(path)
 
-/** 相对路径转换为绝对路径的选项 */
+/** 相对路径转换为绝对路径 选项 */
 export interface IToAbsoluteUrlOptions {
-    /** 相对 URL 路径 */
+    /** 相对路径 */
     relativePath: string
-    /**
-     * 网址的协议、域名、端口号组成的字符串
-     * - 开发环境 默认: `__PROJECT_INFO__.env.VITE_PROXY_DOMAIN`
-     * - 生产环境 默认: `getCurrentUrlOrigin()`
-     */
+    /** URL 访问源 */
     urlOrigin?: string
-    /** 基础路径 默认: `__PROJECT_INFO__.env.VITE_BASE_PATH` */
+    /** 基础路径 */
     basePath?: string
-    /** 版本号 默认: `__PROJECT_INFO__.version` */
+    /**
+     * 版本号
+     *
+     * @default pkg.version
+     */
     version?: string
 }
 
 /**
- * FUN: 将相对 Url 路径转换为绝对 Url 路径
+ * FUN: 相对路径转换为绝对路径
  *
  * @author dyb-dev
  * @date 15/10/2024/  11:43:52
@@ -190,26 +188,16 @@ export interface IToAbsoluteUrlOptions {
  */
 export const toAbsoluteUrl = (options: IToAbsoluteUrlOptions): string => {
 
-    const {
-        env: { VITE_BASE_PATH = "", VITE_PROXY_DOMAIN = "" }
-    } = __PROJECT_INFO__
+    const { relativePath, urlOrigin, basePath, version = __PROJECT_INFO__.version } = options
 
-    const {
-        relativePath,
-        urlOrigin = isDevEnv() ? VITE_PROXY_DOMAIN : getCurrentUrlOrigin(),
-        basePath = VITE_BASE_PATH,
-        version = __PROJECT_INFO__.version
-    } = options
+    if (typeof relativePath !== "string" || isAbsoluteUrl(relativePath)) {
 
-    if (!relativePath || typeof relativePath !== "string" || isAbsoluteUrl(relativePath)) {
-
-        console.error("toAbsoluteUrl() relativePath:", relativePath)
         return relativePath
 
     }
 
-    const _urlOrigin = trimUrlSlashes(urlOrigin)
-    const _basePath = trimUrlSlashes(basePath)
+    const _urlOrigin = urlOrigin && trimUrlSlashes(urlOrigin)
+    const _basePath = basePath && trimUrlSlashes(basePath)
     const _relativePath = trimUrlSlashes(relativePath)
 
     let _url = [_urlOrigin, _basePath, _relativePath].filter(Boolean).join("/")
@@ -231,18 +219,31 @@ export const toAbsoluteUrl = (options: IToAbsoluteUrlOptions): string => {
 }
 
 /**
- * FUN: 将资源 Url 相对路径转化为资源 Url 绝对路径
+ * FUN: 静态资源相对路径转化为绝对路径
  *
  * @author dyb-dev
  * @date 28/06/2024/  14:25:30
  * @param {string} assetsRelativePath - 资源相对路径
- * @returns {*}  {string} - 拼接后的资源绝对路径
+ * @returns {*}  {string} - 资源绝对路径
  */
-export const toAssetsAbsoluteUrl = (assetsRelativePath: string) =>
+export const toAssetsAbsoluteUrl = (assetsRelativePath: string): string =>
     toAbsoluteUrl({
         relativePath: assetsRelativePath,
-        urlOrigin: getCurrentUrlOrigin(),
         basePath: __PROJECT_INFO__.env.VITE_ASSETS_BASE_PATH
+    })
+
+/**
+ * FUN: 上传文件相对路径转化为绝对路径
+ *
+ * @author dyb-dev
+ * @date 28/06/2024/  14:25:30
+ * @param {string} uploadsRelativePath - 上传文件相对路径
+ * @returns {*}  {string} - 上传文件绝对路径
+ */
+export const toUploadsAbsoluteUrl = (uploadsRelativePath: string): string =>
+    toAbsoluteUrl({
+        relativePath: uploadsRelativePath,
+        urlOrigin: __PROJECT_INFO__.env.VITE_UPLOADS_ORIGIN
     })
 
 /**

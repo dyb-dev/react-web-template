@@ -27,8 +27,8 @@ interface ImportMetaEnv {
     readonly VITE_LOGIN_ROUTE: string
     /** 首页路由 默认:/home */
     readonly VITE_HOME_ROUTE: string
-    /** 本地服务器代理目标域 默认:http://xxx.com/ */
-    readonly VITE_PROXY_DOMAIN: string
+    /** 接口请求访问源 默认:http://127.0.0.1:3000 */
+    readonly VITE_API_ORIGIN: string
     /** 接口请求基础路径 默认:/api */
     readonly VITE_API_BASE_PATH: string
     /** 是否启用暗黑主题 默认:false */
@@ -41,8 +41,6 @@ interface ImportMetaEnv {
      * - 生产环境: 默认:/assets
      */
     readonly VITE_ASSETS_BASE_PATH: string
-    /** html文件类型 默认:html */
-    readonly VITE_HTML_FILE_TYPE: "html" | "aspx" | "php"
 
     // #endregion
 
@@ -54,10 +52,14 @@ interface ImportMetaEnv {
     readonly VITE_OUT_ASSETS_DIR: string
     /** 网站基础路径 默认:空 */
     readonly VITE_BASE_PATH: string
+    /** 上传文件访问源 默认:https://app1-static.example.com */
+    readonly VITE_UPLOADS_ORIGIN: string
+    /** 静态资源访问源 默认:空 示例: https://cdn.example.com */
+    readonly VITE_ASSETS_ORIGIN: string
     /** 是否压缩html文件 默认:true */
     readonly VITE_HTML_MINIFY: string
-    /** 是否输出源代码映射文件 默认:false */
-    readonly VITE_OUT_SOURCEMAP: string
+    /** 是否启用源代码映射文件 默认:false */
+    readonly VITE_SOURCEMAP: string
     /** 是否启用旧版浏览器支持 默认:true */
     readonly VITE_LEGACY_BROWSER_SUPPORT: string
 

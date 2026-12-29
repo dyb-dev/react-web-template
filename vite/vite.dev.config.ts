@@ -19,7 +19,7 @@ import type { UserConfig } from "vite"
 export const setupDevConfig = (param: ISetupEnvConfigParam): UserConfig => {
 
     const { projectRootDir, port, browserOpenUrl, env } = param
-    const { VITE_API_BASE_PATH, VITE_PROXY_DOMAIN } = env
+    const { VITE_API_BASE_PATH, VITE_API_ORIGIN } = env
 
     return {
         server: {
@@ -33,13 +33,17 @@ export const setupDevConfig = (param: ISetupEnvConfigParam): UserConfig => {
             open: browserOpenUrl,
             // 请求代理配置
             proxy: {
-                [VITE_API_BASE_PATH]: {
+                [`${VITE_API_BASE_PATH}/`]: {
                     // 代理目标服务器
-                    target: VITE_PROXY_DOMAIN,
+                    target: VITE_API_ORIGIN,
                     // 解决跨域
                     changeOrigin: true
                     // 根据当前请求路径，添加一个重写规则
                     // rewrite: (path) => path.replace(/^\/api/, ""),
+                },
+                "/uploads/": {
+                    target: VITE_API_ORIGIN,
+                    changeOrigin: true
                 }
             },
             // 配置 CORS，允许任何源，默认：true

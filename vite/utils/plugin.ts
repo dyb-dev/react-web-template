@@ -2,104 +2,11 @@
  * @FileDesc: Vite 插件模块
  */
 
-import { existsSync, renameSync } from "fs"
 import { resolve, basename } from "path"
 
 import { VitePWA } from "vite-plugin-pwa"
 
 import pkg from "../../package.json"
-
-import type { PluginOption } from "vite"
-
-/**
- * FUN: html根文件类型插件
- *
- * @author dyb-dev
- * @date 27/03/2024/  15:02:41
- * @export
- * @param {("html" | "aspx" | "php")} fileType  - html根文件类型
- * @param {string} outDir - 输出目录
- * @returns {*}  {PluginOption}
- */
-export const ViteHtmlFileType = (fileType: "html" | "aspx" | "php", outDir: string): PluginOption => {
-
-    try {
-
-        // 参数类型错误
-        if (typeof fileType !== "string" || typeof outDir !== "string") {
-
-            throw "fileType | outDir 类型错误"
-
-        }
-
-        // 为默认类型，不做处理
-        if (fileType === "html") {
-
-            return null
-
-        }
-
-        return {
-            name: "vite-plugin-html-filetype-changer",
-            // 仅在打包构建时应用此插件
-            apply: "build",
-            // 其他插件之后执行该插件
-            enforce: "post",
-            // 插件修改html内容钩子（vite独有）
-            transformIndexHtml (html) {
-
-                let prefix = ""
-                switch (fileType) {
-
-                case "aspx":
-                    prefix =
-                            "\ufeff" +
-                            '<%@ Page Language="C#" AutoEventWireup="true" CodeFile="Index.aspx.cs" Inherits="Index" %>\n\n'
-                    break
-                case "php":
-                    prefix =
-                            "\ufeff" +
-                            '<?php require_once(dirname(dirname(__FILE__)) . "/Cg/Itf/Php/CmnMis/IncludeFiles.php");require_once(dirname(dirname(__FILE__)) . "/Cg/Itf/Php/CommonSite.php");CommonSite::WeiXinAuthor(); ?>\n\n'
-                    break
-
-                }
-
-                return prefix + html
-
-            },
-            // 关闭构建钩子（通用）
-            closeBundle () {
-
-                // 延时是由于同步获取index.html不存在，可能被其他的插件给影响到了
-                setTimeout(() => {
-
-                    const _outDirPath = process.cwd() + `/${outDir}/`
-                    const _oldFilePath = _outDirPath + "index.html"
-                    const _newFilePath = _outDirPath + `index.${fileType}`
-                    // 检查文件是否存在
-                    if (!existsSync(_oldFilePath)) {
-
-                        console.error("\x1b[31m%s\x1b[0m", `ViteHtmlFileType() 找不到对应的根文件 _oldFilePath: ${_oldFilePath}`)
-                        return
-
-                    }
-                    // 文件重命名
-                    renameSync(_oldFilePath, _newFilePath)
-                    console.log("\x1b[32m%s\x1b[0m", `ViteHtmlFileType() 根文件后缀更改成功 _newFilePath: ${_newFilePath}`)
-
-                }, 5)
-
-            }
-        }
-
-    }
-    catch (error) {
-
-        console.error("\x1b[31m%s\x1b[0m", `ViteHtmlFileType() ${error}`)
-
-    }
-
-}
 
 /** 设置setupVitePWA参数 */
 interface ISetupVitePWAParam {
@@ -130,7 +37,7 @@ export const setupVitePWA = (param: ISetupVitePWAParam): any[] => {
         env,
         __PROJECT_INFO__: { version }
     } = param
-    const { VITE_OUT_DIR, VITE_ASSETS_BASE_PATH, VITE_HTML_FILE_TYPE, VITE_OUT_SOURCEMAP } = env
+    const { VITE_OUT_DIR, VITE_ASSETS_BASE_PATH, VITE_SOURCEMAP } = env
 
     /** icon路径前缀 */
     const _iconsPathPrefix = `${VITE_ASSETS_BASE_PATH}/image/sw/`
@@ -204,7 +111,7 @@ export const setupVitePWA = (param: ISetupVitePWAParam): any[] => {
             // 兼容目标 默认: modules
             target: "modules",
             // 是否添加源映射
-            sourcemap: VITE_OUT_SOURCEMAP === "true",
+            sourcemap: VITE_SOURCEMAP === "true",
             // 是否压缩sw脚本
             minify: !isDevMode,
             // 生成的预缓存清单注入在Service Worker脚本的位置 默认: self.__WB_MANIFEST
@@ -228,7 +135,7 @@ export const setupVitePWA = (param: ISetupVitePWAParam): any[] => {
                         /** 预缓存清单的资源url */
                         const _url = entry.url
                         // 如果当前资源 url 不是`根文件`类型且不是包含`hash`的文件名时
-                        if (!_url.includes(`.${VITE_HTML_FILE_TYPE}`) && !_hashPattern.test(basename(_url))) {
+                        if (!_url.includes(".html") && !_hashPattern.test(basename(_url))) {
 
                             entry.url += _assetsPathParam
 

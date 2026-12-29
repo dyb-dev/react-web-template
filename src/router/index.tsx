@@ -12,7 +12,7 @@ import { LoginGuard } from "./guard"
 import type { TRouteObject } from "react-router-dom"
 
 /** 环境变量 */
-const { VITE_BASE_PATH, VITE_HOME_ROUTE, VITE_LOGIN_ROUTE, VITE_HTML_FILE_TYPE } = __PROJECT_INFO__.env
+const { VITE_BASE_PATH, VITE_HOME_ROUTE, VITE_LOGIN_ROUTE } = __PROJECT_INFO__.env
 
 /** 路由列表 */
 let routes: TRouteObject[] = [
@@ -86,7 +86,7 @@ export const router = createBrowserRouter(
             Component: NavigateToHome
         },
         {
-            path: `/index.${VITE_HTML_FILE_TYPE}`,
+            path: "/index.html",
             Component: NavigateToHome
         }
     ],

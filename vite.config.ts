@@ -34,7 +34,7 @@ export default defineConfig(({ mode }: ConfigEnv) => {
     /** 项目信息 */
     const __PROJECT_INFO__ = generateProjectInfo(_env)
 
-    const { VITE_PORT, VITE_BASE_PATH, VITE_PROTOCOL, VITE_PWA, VITE_HTML_MINIFY } = _env
+    const { VITE_PORT, VITE_BASE_PATH, VITE_ASSETS_ORIGIN, VITE_PROTOCOL, VITE_PWA, VITE_HTML_MINIFY } = _env
 
     /** 端口号 */
     const _port = getPort(~~VITE_PORT)
@@ -63,7 +63,7 @@ export default defineConfig(({ mode }: ConfigEnv) => {
         // 项目根目录，默认： process.cwd()
         root: projectRootDir,
         // 开发或生产环境服务的公共基础路径，默认：/
-        base: isDevMode ? "/" : VITE_BASE_PATH || "/",
+        base: isDevMode ? "/" : VITE_ASSETS_ORIGIN || VITE_BASE_PATH || "/",
         // 模式
         mode,
         // 公共资源目录，设置为空，否则开发环境下会误报错误，默认：public

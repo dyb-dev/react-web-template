@@ -9,7 +9,7 @@ import ViteLegacy from "@vitejs/plugin-legacy"
 import RollupCopy from "rollup-plugin-copy"
 import { compression, defineAlgorithm } from "vite-plugin-compression2"
 
-import { ViteHtmlFileType, assetFileNames, getCopyFileList, manualChunks } from "./utils"
+import { assetFileNames, getCopyFileList, manualChunks } from "./utils"
 
 import type { ISetupEnvConfigParam } from "./types"
 import type { PluginOption, UserConfig } from "vite"
@@ -27,12 +27,11 @@ export const setupProdConfig = (param: ISetupEnvConfigParam): UserConfig => {
 
     const { projectRootDir, port, browserOpenUrl, env } = param
     const {
-        VITE_HTML_FILE_TYPE,
         VITE_OUT_DIR,
         VITE_PUBLIC_ASSETS_DIR,
         VITE_OUT_ASSETS_DIR,
         VITE_BASE_PATH,
-        VITE_OUT_SOURCEMAP,
+        VITE_SOURCEMAP,
         VITE_LEGACY_BROWSER_SUPPORT
     } = env
 
@@ -80,9 +79,7 @@ export const setupProdConfig = (param: ISetupEnvConfigParam): UserConfig => {
                 targets: getCopyFileList(VITE_PUBLIC_ASSETS_DIR, VITE_OUT_DIR, VITE_OUT_ASSETS_DIR),
                 // 由于会被 emptyOutDir 选项影响到，监听 vite 构建完时开始拷贝
                 hook: "writeBundle"
-            }),
-            // 修改 index.html 文件类型的插件
-            ViteHtmlFileType(VITE_HTML_FILE_TYPE, VITE_OUT_DIR)
+            })
         ],
 
         // 配置模拟生产环境，并启动一个服务器，查看最终打包的应用（其他配置大致保持与server一致）
@@ -90,7 +87,7 @@ export const setupProdConfig = (param: ISetupEnvConfigParam): UserConfig => {
             // 端口号，默认： 4173
             port: port,
             // 浏览器打开地址，默认：http://localhost:8080/，此处与开发环境不同，如果配置了项目资源目录前缀，则需要添加，并且如果使用PWA，则需要添加index.html文件类型，因为PWA的缓存路径带有index.html，否则离线刷新页面会出现404
-            open: `${browserOpenUrl}${VITE_BASE_PATH}/index.${VITE_HTML_FILE_TYPE}`
+            open: `${browserOpenUrl}${VITE_BASE_PATH}/index.html`
         },
 
         esbuild: {
@@ -122,7 +119,7 @@ export const setupProdConfig = (param: ISetupEnvConfigParam): UserConfig => {
             // 构建的浏览器兼容目标 默认：modules，由于使用了@vitejs/plugin-legacy插件，所以此处会被覆盖
             // target: "modules",
             // 构建后是否生成 source map 文件，默认：false
-            sourcemap: VITE_OUT_SOURCEMAP === "true",
+            sourcemap: VITE_SOURCEMAP === "true",
             // 清空dist目录文件，默认： 若 outDir 在 root 目录下，则为 true
             emptyOutDir: true,
             // 将构建后的文件写入磁盘，默认：true
