@@ -173,7 +173,7 @@ export interface IToAbsoluteUrlOptions {
     /**
      * 版本号
      *
-     * @default pkg.version
+     * @default __PROJECT_INFO__.version
      */
     version?: string
 }
